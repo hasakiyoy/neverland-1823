@@ -208,7 +208,7 @@ function tick(){
 tick();setInterval(tick,1000);$('epoch').onchange=tick
 const pop=$('special')
 function panel(content){pop.innerHTML='<button aria-label="关闭窗口" style="float:right;font-size:23px" onclick="pop.close()">×</button>'+content;if(!pop.open)pop.showModal();pop.scrollTop=0}
-function shower(sym){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let j=0;j<28;j++){let el=document.createElement('span');el.className='burst';el.textContent=sym;el.style.left=Math.random()*98+'vw';el.style.animationDelay=Math.random()+'s';el.style.fontSize=14+Math.random()*19+'px';(pop.open?pop:document.body).append(el);setTimeout(()=>el.remove(),4200)}}
+function shower(sym){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let j=0;j<28;j++){let el=document.createElement('span');el.setAttribute('aria-hidden','true');el.className='burst';el.textContent=sym;el.style.left=Math.random()*98+'vw';el.style.animationDelay=Math.random()+'s';el.style.fontSize=14+Math.random()*19+'px';(pop.open?pop:document.body).append(el);setTimeout(()=>el.remove(),4200)}}
 function draw(today){
  let day=Math.floor((Date.now()+28800000)/86400000)
  drawIndex=today?(day*13+18)%records.length:(drawIndex+1+Math.floor(Math.random()*(records.length-1)))%records.length
@@ -219,7 +219,7 @@ function openMemory(i){pop.close();if(!shown.includes(records[i]))resetAll();sho
 $('unwrap').onclick=()=>draw(true)
 const gifts={'1823':['有些夏天，从来没有结束。','从长沙出发，去听那年的《无羁》。',11],'0805':['王一博 · 生日快乐','送给那个教人跳舞，也会被小虫子吓跑的男孩。',12],'1005':['肖战 · 生日快乐','愿每一年的十月，都能听见你唱喜欢的歌。',37],'2018':['回到横店','故事从春天开机，夏天还在后面。',4],'0627':['开播纪念日','屋顶上那两坛天子笑，还记得吗？',7],'1102':['南京 · 后会有期','把这一首合唱，再听一遍。',16],'520':['给喜欢他们的你','愿你每一次回头，都有一场盛夏可看。',6],'let go':['LET GO','从歌里那句放手，倒回悬崖上紧握的手。',46]}
 function secret(){let q=$('query').value.trim().toLowerCase(),v=gifts[q];if(!v)return;resetAll();panel('<div class="seal">'+q.toUpperCase()+'</div><h2>'+v[0]+'</h2><p>'+v[1]+'</p><button class="pill primary" onclick="openMemory('+v[2]+')">打开这段回忆</button>');shower(q==='520'?'♥':'✦')}
-$('query').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.isComposing)secret()})
+$('query').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.isComposing&&gifts[ev.target.value.trim().toLowerCase()]){ev.preventDefault();ev.stopPropagation();setTimeout(secret,60)}})
 function cue(d){choose((active+d+9)%9,false)}
 function duration(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 audio.ontimeupdate=()=>{$('progress').value=audio.duration?100*audio.currentTime/audio.duration:0;$('time').textContent=duration(audio.currentTime||0)+' / '+duration(audio.duration||0)}
@@ -237,7 +237,7 @@ function card(){
  line(e.date+'     /     '+names[e.t]+'    ·    '+e.kind,65,895,'32px Georgia','#966633')
  line(e.title,65,985,'bold 52px serif');let row='',y=1065;p.font='33px sans-serif'
  for(let ch of e.candy){if(p.measureText(row+ch).width>937){line(row,65,y,'33px sans-serif');row='';y+=51}row+=ch}line(row,65,y,'33px sans-serif')
- line('♫  '+tracks[e.ids[0]][0],65,1315,'32px sans-serif','#966633',720);line('Neverland.1823',65,1410,'italic 54px Georgia');line('♥',444,1408,'36px serif','#edb341')
+ line('♫  '+tracks[e.ids[0]][0],65,1315,'32px sans-serif','#966633',720);line('Neverland.1823',65,1410,'italic 54px Georgia');line('♥',492,1408,'36px serif','#edb341')
  let qr='1111111000100011000100111111110000010010001110111001000001101110101001001100001010111011011101001001000001000101110110111010010011110011001011101100000100011111110010010000011111111010101010101010111111100000000100101110101100000000111011111000111011100110001000100000101011110100011100100111101010101110101100000110111001001000110111111010011000100000001000110111110111100101110001001001100101000111001001010010110010001010100001010110010100100010100011010010101001011010110011100100111101011000001000111111010001010011011010101001011110010010011001101101100100011011110100101010101111111101011011111111100000000000011010110100110001011111111110110001101101101011011100000101011011011111000110011011101010101110010011111000010111010001110001000000110111101110101001110001000001110011000001011001111110010110001011111110100110101101110000011';p.fillStyle='white';p.fillRect(806,1250,222,222);p.fillStyle='#123739';for(let i=0;i<qr.length;i++)if(qr[i]==='1')p.fillRect(830+i%29*6,1274+Math.floor(i/29)*6,6,6)
  panel('<h2>寄出一段夏天</h2><img alt="回忆明信片" id="post"><a download="Neverland-'+e.date+'.png" class="pill primary" id="getcard">保存明信片 PNG</a><p>手机也可以长按图片保存</p>');$('post').src=$('getcard').href=c.toDataURL()
 }
